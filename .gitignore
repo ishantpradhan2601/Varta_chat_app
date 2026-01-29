@@ -5,6 +5,7 @@ client/node_modules/
 # Environment Variables
 .env
 server/.env
+client/.env
 
 # Logs
 *.log
@@ -20,6 +21,13 @@ server_profile_error.log
 server_status.log
 dev_debug.txt
 env_check.txt
+remote_url.txt
+git_status.txt
+git_log.txt
+git_status_new.txt
+branch_info.txt
+tracked_node_modules.txt
+node_modules_stage.txt
 
 # IDE/System
 .vscode/
