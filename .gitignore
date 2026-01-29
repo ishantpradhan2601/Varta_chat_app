@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+client/node_modules/
+
+# Environment Variables
+.env
+server/.env
+
+# Logs
+*.log
+*.txt
+db_check.json
+app.log
+server_crash.log
+output.txt
+server_output.txt
+server_auth_debug.log
+server_profile_debug.log
+server_profile_error.log
+server_status.log
+dev_debug.txt
+env_check.txt
+
+# IDE/System
+.vscode/
+.DS_Store
+dist/
+build/
+.gemini/

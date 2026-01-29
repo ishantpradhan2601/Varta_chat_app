@@ -1,0 +1,12 @@
+[
+  {
+    "_id": "697b83f3a022d191c1afca50",
+    "email": "ishantpradhan2601@gmail.com",
+    "isAdmin": false
+  },
+  {
+    "_id": "697b8450a022d191c1afca5b",
+    "email": "ishantpradhann2002@gmail.com",
+    "isAdmin": true
+  }
+]

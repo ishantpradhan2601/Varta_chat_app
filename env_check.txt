@@ -1,0 +1,3 @@
+[dotenv@17.2.3] injecting env (8) from .env -- tip: ✅ audit secrets and track compliance: https://dotenvx.com/ops
+MONGO_URI is set: true
+PORT: 5000

@@ -1,0 +1,4 @@
+[dotenv@17.2.3] injecting env (5) from .env -- tip: ⚙️  write to custom object with { processEnv: myObject }
+Server running in development mode on port 5000
+MongoDB Connected: localhost
+^C

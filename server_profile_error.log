@@ -1,0 +1,5 @@
+[dotenv@17.2.3] injecting env (8) from server\.env -- tip: ΓÜÖ∩╕Å  specify custom .env file path with { path: '/custom/path/.env' }
+Server running in development mode on port 5001
+MongoDB Connected: localhost
+Connected to socket.io: xT0gY-np2PR_NyffAAAB
+Connected to socket.io: dWn64O5q7kJrR-S_AAAD
