@@ -1,8 +1,10 @@
-const dotenv = require('dotenv');
 const path = require('path');
-dotenv.config({ path: path.resolve(__dirname, '.env') });
+const dotenv = require('dotenv');
+dotenv.config({ path: path.join(__dirname, '.env') });
+
 const express = require('express');
 const cors = require('cors');
+const compression = require('compression');
 const http = require('http');
 const { Server } = require('socket.io');
 const connectDB = require('./config/db');
@@ -19,6 +21,7 @@ connectDB();
 const app = express();
 const server = http.createServer(app);
 
+app.use(compression());
 app.use(express.json());
 app.use(cors());
 app.use(helmet({
@@ -42,7 +45,7 @@ app.use(errorHandler);
 const io = new Server(server, {
     pingTimeout: 60000,
     cors: {
-        origin: ["http://localhost:5173", "http://127.0.0.1:5173"], // Vite default ports
+        origin: ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://localhost:5175"], // Vite common ports
         methods: ["GET", "POST"]
     }
 });
@@ -51,6 +54,7 @@ io.on('connection', (socket) => {
     console.log('Connected to socket.io:', socket.id);
 
     socket.on('setup', (userData) => {
+        if (!userData || !userData._id) return;
         socket.join(userData._id);
         socket.emit('connected');
         console.log('User setup:', userData._id);
@@ -92,10 +96,10 @@ io.on('connection', (socket) => {
     });
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
-server.listen(PORT, () => {
-    console.log(`Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
+server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
 });
 
 module.exports = app;

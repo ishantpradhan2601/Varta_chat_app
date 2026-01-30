@@ -10,5 +10,7 @@ const messageSchema = mongoose.Schema({
     isEncrypted: { type: Boolean, default: false }
 }, { timestamps: true });
 
+messageSchema.index({ chat: 1, createdAt: -1 });
+
 const Message = mongoose.model('Message', messageSchema);
 module.exports = Message;

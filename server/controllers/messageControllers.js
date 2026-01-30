@@ -53,12 +53,18 @@ const sendMessage = asyncHandler(async (req, res) => {
 
 // Get all messages for a chat
 const allMessages = asyncHandler(async (req, res) => {
+    const pageSize = 50;
+    const page = Number(req.query.pageNumber) || 1;
+
     try {
         const messages = await Message.find({ chat: req.params.chatId })
             .populate("sender", "name pic email")
-            .populate("chat");
+            .populate("chat")
+            .sort({ createdAt: -1 })
+            .limit(pageSize)
+            .skip(pageSize * (page - 1));
 
-        const decryptedMessages = messages.map(msg => {
+        const decryptedMessages = messages.reverse().map(msg => {
             const m = msg.toObject();
             if (m.isEncrypted && m.content) {
                 m.content = decryptMessage(m.content);
