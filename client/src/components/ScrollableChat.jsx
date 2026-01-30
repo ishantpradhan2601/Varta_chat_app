@@ -39,7 +39,8 @@ const ScrollableChat = ({ messages }) => {
                         style={{
                             display: "flex",
                             marginBottom: "8px",
-                            justifyContent: m.sender._id === user._id ? "flex-end" : "flex-start"
+                            justifyContent: m.sender._id === user._id ? "flex-end" : "flex-start",
+                            animation: "messageFadeIn 0.3s ease-out forwards"
                         }}
                     >
                         {m.sender._id !== user._id && (

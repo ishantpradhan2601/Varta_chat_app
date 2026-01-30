@@ -9,6 +9,13 @@ const ChatProvider = ({ children }) => {
     const [notification, setNotification] = useState([]);
     const [chats, setChats] = useState([]);
 
+    // Theme: persisted in localStorage, falls back to OS preference
+    const [theme, setTheme] = useState(() => {
+        const saved = localStorage.getItem("theme");
+        if (saved) return saved;
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    });
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -17,6 +24,13 @@ const ChatProvider = ({ children }) => {
 
         if (!userInfo) navigate("/");
     }, [navigate]);
+
+    useEffect(() => {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("theme", theme);
+    }, [theme]);
+
+    const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
     return (
         <ChatContext.Provider
@@ -29,6 +43,8 @@ const ChatProvider = ({ children }) => {
                 setNotification,
                 chats,
                 setChats,
+                theme,
+                toggleTheme,
             }}
         >
             {children}

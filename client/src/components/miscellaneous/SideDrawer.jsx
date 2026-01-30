@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { ChatState } from "../../context/ChatProvider";
-import { Search, Bell, LogOut, Loader2, ShieldCheck } from "lucide-react";
+import { Search, Bell, LogOut, Loader2, ShieldCheck, Sun, Moon } from "lucide-react";
 import ProfileModal from "./ProfileModal";
 import { useNavigate, Link } from "react-router-dom";
 
@@ -13,7 +13,7 @@ const SideDrawer = () => {
     const [loadingChat, setLoadingChat] = useState(false);
     const [showDrawer, setShowDrawer] = useState(false);
 
-    const { user, setUser, setSelectedChat, chats, setChats, notification, setNotification } = ChatState();
+    const { user, setUser, setSelectedChat, chats, setChats, notification, setNotification, theme, toggleTheme } = ChatState();
     const navigate = useNavigate();
 
     const logoutHandler = () => {
@@ -72,7 +72,7 @@ const SideDrawer = () => {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                background: "white",
+                background: "var(--secondary-bg)",
                 width: "100%",
                 padding: "10px 20px",
                 borderBottom: "1px solid #e2e8f0",
@@ -84,7 +84,7 @@ const SideDrawer = () => {
                         display: "flex",
                         alignItems: "center",
                         gap: "10px",
-                        background: "#f1f5f9",
+                        background: "var(--accent-light)",
                         border: "none",
                         padding: "8px 15px",
                         borderRadius: "8px",
@@ -132,7 +132,12 @@ const SideDrawer = () => {
                     Varta
                 </h1>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                    {/* Theme toggle */}
+                    <button onClick={toggleTheme} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-secondary)", display: "flex", alignItems: "center" }}>
+                        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+                    </button>
+
                     <div style={{ position: "relative", cursor: "pointer" }}>
                         <Bell size={20} color="var(--text-secondary)" />
                         {notification.length > 0 && (
@@ -157,8 +162,8 @@ const SideDrawer = () => {
 
                     <ProfileModal>
                         <img
-                            src={user.pic}
-                            alt={user.name}
+                            src={user?.pic || "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg"}
+                            alt={user?.name || "User"}
                             style={{
                                 width: "35px",
                                 height: "35px",
@@ -199,7 +204,7 @@ const SideDrawer = () => {
                 }} onClick={() => setShowDrawer(false)}>
                     <div style={{
                         width: "350px",
-                        background: "white",
+                        background: "var(--secondary-bg)",
                         height: "100%",
                         padding: "20px",
                         boxShadow: "4px 0 20px rgba(0,0,0,0.1)",
@@ -240,11 +245,11 @@ const SideDrawer = () => {
                                                 padding: "12px",
                                                 borderRadius: "12px",
                                                 cursor: "pointer",
-                                                background: "#f8fafc",
+                                                background: "var(--primary-bg)",
                                                 transition: "all 0.2s"
                                             }}
-                                            onMouseEnter={(e) => e.currentTarget.style.background = "#f1f5f9"}
-                                            onMouseLeave={(e) => e.currentTarget.style.background = "#f8fafc"}
+                                            onMouseEnter={(e) => e.currentTarget.style.background = "var(--accent-light)"}
+                                            onMouseLeave={(e) => e.currentTarget.style.background = "var(--primary-bg)"}
                                         >
                                             <img src={u.pic} alt={u.name} style={{ width: "40px", height: "40px", borderRadius: "50%" }} />
                                             <div>

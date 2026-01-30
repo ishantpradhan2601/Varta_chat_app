@@ -21,7 +21,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
     const { user, selectedChat, setSelectedChat, notification, setNotification } = ChatState();
 
     const fetchMessages = async () => {
-        if (!selectedChat) return;
+        if (!selectedChat || !user?.token) return;
 
         try {
             const config = {
@@ -35,13 +35,16 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
             setMessages(data);
             setLoading(false);
 
-            socket.emit("join chat", selectedChat._id);
+            if (socket) socket.emit("join chat", selectedChat._id);
         } catch (error) {
             toast.error("Failed to load messages");
+            setLoading(false);
         }
     };
 
     useEffect(() => {
+        if (!user) return;
+
         socket = io(ENDPOINT);
         socket.emit("setup", user);
         socket.on("connected", () => {
@@ -49,6 +52,12 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
         });
         socket.on("typing", () => setIsTyping(true));
         socket.on("stop typing", () => setIsTyping(false));
+
+        return () => {
+            if (socket) {
+                socket.disconnect();
+            }
+        };
     }, [user]);
 
     useEffect(() => {
@@ -57,9 +66,11 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
     }, [selectedChat]);
 
     useEffect(() => {
+        if (!socket) return;
+
         socket.on("message recieved", (newMessageRecieved) => {
             if (!selectedChatCompare || selectedChatCompare._id !== newMessageRecieved.chat._id) {
-                if (!notification.includes(newMessageRecieved)) {
+                if (!notification.some(n => n._id === newMessageRecieved._id)) {
                     setNotification([newMessageRecieved, ...notification]);
                     setFetchAgain(!fetchAgain);
                 }
@@ -75,7 +86,9 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
 
     const sendMessage = async (event) => {
         if ((event.key === "Enter" || event.type === "click") && newMessage.trim()) {
-            socket.emit("stop typing", selectedChat._id);
+            if (!user?.token || !selectedChat?._id) return;
+
+            if (socket) socket.emit("stop typing", selectedChat._id);
             try {
                 const config = {
                     headers: {
@@ -83,20 +96,21 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
                         Authorization: `Bearer ${user.token}`,
                     },
                 };
+                const messageToSend = newMessage;
                 setNewMessage("");
                 const { data } = await axios.post(
                     "/api/message",
                     {
-                        content: newMessage,
+                        content: messageToSend,
                         chatId: selectedChat._id,
                     },
                     config
                 );
-                socket.emit("new message", data);
+                if (socket) socket.emit("new message", data);
                 setMessages((prevMessages) => [...prevMessages, data]);
             } catch (error) {
                 toast.error("Failed to send message");
-                setNewMessage(newMessage);
+                // Don't restore newMessage here as it creates a bad UX if typing another message
             }
         }
     };
@@ -104,7 +118,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
     const typingHandler = (e) => {
         setNewMessage(e.target.value);
 
-        if (!socketConnected) return;
+        if (!socketConnected || !socket || !selectedChat?._id) return;
 
         if (!typing) {
             setTyping(true);
@@ -119,12 +133,22 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
         // Set new timeout for stop typing
         const timerLength = 3000;
         const timeout = setTimeout(() => {
-            socket.emit("stop typing", selectedChat._id);
+            if (socket && selectedChat?._id) {
+                socket.emit("stop typing", selectedChat._id);
+            }
             setTyping(false);
         }, timerLength);
 
         setTyping_timeout(timeout);
     };
+
+    if (!selectedChat) {
+        return (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-secondary)' }}>
+                Select a chat to start messaging
+            </div>
+        );
+    }
 
     return (
         <>
@@ -139,7 +163,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
                     </button>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                         <img
-                            src={!selectedChat.isGroupChat ? (selectedChat.users[0]._id === user._id ? selectedChat.users[1].pic : selectedChat.users[0].pic) : "https://cdn-icons-png.flaticon.com/512/166/166258.png"}
+                            src={!selectedChat.isGroupChat ? (selectedChat.users[0]?._id === user?._id ? selectedChat.users[1]?.pic : selectedChat.users[0]?.pic) : "https://cdn-icons-png.flaticon.com/512/166/166258.png"}
                             alt="avatar"
                             style={{ width: '45px', height: '45px', borderRadius: '50%', border: '2px solid rgba(255,255,255,0.3)', objectFit: 'cover' }}
                         />
@@ -208,4 +232,4 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
     );
 };
 
-export default SingleChat;
+export default React.memo(SingleChat);

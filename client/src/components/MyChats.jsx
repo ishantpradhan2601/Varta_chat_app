@@ -114,14 +114,14 @@ const MyChats = ({ fetchAgain }) => {
                             }}
                         >
                             <img
-                                src={!chat.isGroupChat ? (chat.users[0]._id === user._id ? chat.users[1].pic : chat.users[0].pic) : "https://cdn-icons-png.flaticon.com/512/166/166258.png"}
+                                src={!chat?.isGroupChat ? (chat?.users[0]?._id === user?._id ? chat?.users[1]?.pic : chat?.users[0]?.pic) : "https://cdn-icons-png.flaticon.com/512/166/166258.png"}
                                 alt="avatar"
                                 style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover', border: selectedChat === chat ? '2px solid white' : 'none' }}
                             />
                             <div style={{ fontWeight: '600', fontSize: '0.95rem' }}>
-                                {!chat.isGroupChat
-                                    ? getSender(user, chat.users)
-                                    : chat.chatName}
+                                {!chat?.isGroupChat
+                                    ? getSender(user, chat?.users)
+                                    : chat?.chatName}
                             </div>
                         </div>
                     ))
@@ -134,4 +134,4 @@ const MyChats = ({ fetchAgain }) => {
     );
 };
 
-export default MyChats;
+export default React.memo(MyChats);
